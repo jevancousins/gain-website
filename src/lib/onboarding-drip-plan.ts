@@ -250,8 +250,15 @@ export function personKey(fullName: string): string {
  * identical full name) is a skipped guide; the cost of no join is a duplicate the
  * member notices. Only flags are shared: a returning member still gets any step
  * neither row has had.
+ *
+ * Only DELIVERED emails are shared. Skipping a step (stale, unattended, retired)
+ * ticks the same checkbox and records the index in onboardingSkippedIndexes, so a
+ * ticked flag alone does not mean the person received it. A row keeps its own
+ * skipped flags; they just do not silence the same step on the person's new row.
  */
-export function shareSentAcrossSamePerson<T extends { email: string; fullName: string; sent: boolean[] }>(
+export function shareSentAcrossSamePerson<
+  T extends { email: string; fullName: string; sent: boolean[]; onboardingSkippedIndexes: number[] },
+>(
   members: T[],
 ): { members: T[]; joined: string[] } {
   const byKey = new Map<string, boolean[]>();
@@ -262,7 +269,8 @@ export function shareSentAcrossSamePerson<T extends { email: string; fullName: s
     counts.set(k, (counts.get(k) ?? 0) + 1);
     const acc = byKey.get(k) ?? m.sent.map(() => false);
     m.sent.forEach((v, i) => {
-      if (v) acc[i] = true;
+      // Skipped indexes are 1-based; sent[] is 0-based.
+      if (v && !m.onboardingSkippedIndexes.includes(i + 1)) acc[i] = true;
     });
     byKey.set(k, acc);
   }
