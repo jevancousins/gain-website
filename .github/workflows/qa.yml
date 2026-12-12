@@ -10,10 +10,21 @@ permissions:
 jobs:
   e2e:
     name: Playwright E2E
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview'
+    # Runs on a FAILED preview too, and fails there. A job skipped by its `if`
+    # reports as a pass to branch protection, so on 12 Dec 2026 a PR whose preview
+    # failed to deploy (#120) auto-merged with no test having run.
+    if: >-
+      github.event.deployment.environment == 'Preview' &&
+      contains(fromJSON('["success", "failure", "error"]'), github.event.deployment_status.state)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Fail when the preview did not deploy
+        if: github.event.deployment_status.state != 'success'
+        run: |
+          echo "::error::The Vercel preview failed to deploy, so there is nothing to test. Fix the preview, then push again."
+          exit 1
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.deployment.sha }}
