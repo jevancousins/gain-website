@@ -338,6 +338,28 @@ type Lead = {
   createdAt: string;
 };
 
+// Notion rejects any single rich_text item over 2,000 characters with a 400,
+// so one long message used to cost the whole Leads row (21 Dec 2026: a
+// 2,478-character enquiry reached Hallum's inbox but never the board). Split
+// into items of at most 2,000 UTF-16 units without breaking a surrogate pair;
+// Notion allows 100 items, so anything past 200,000 characters is truncated.
+function toRichText(text: string): { text: { content: string } }[] {
+  const LIMIT = 2000;
+  const MAX_ITEMS = 100;
+  const items: { text: { content: string } }[] = [];
+  let current = "";
+  for (const ch of text) {
+    if (current.length + ch.length > LIMIT) {
+      items.push({ text: { content: current } });
+      if (items.length === MAX_ITEMS) return items;
+      current = "";
+    }
+    current += ch;
+  }
+  if (current || items.length === 0) items.push({ text: { content: current } });
+  return items;
+}
+
 async function writeLeadToNotion(lead: Lead, token: string, databaseId: string) {
   const properties: Record<string, unknown> = {
     Name: { title: [{ text: { content: lead.firstName } }] },
@@ -378,9 +400,7 @@ async function writeLeadToNotion(lead: Lead, token: string, databaseId: string) 
     noteParts.push(lead.message);
   }
   if (noteParts.length > 0) {
-    properties.Notes = {
-      rich_text: [{ text: { content: noteParts.join("\n\n") } }],
-    };
+    properties.Notes = { rich_text: toRichText(noteParts.join("\n\n")) };
   }
   // Per-ad attribution: tag the lead with the ad slug from the landing-page URL
   // so the Ads DB can compute enquiry rate per ad (and per persona, via the
