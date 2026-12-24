@@ -6,12 +6,14 @@ type ExpandedEvent = {
   starts_at?: string;
   ends_at?: string;
   is_appointment?: boolean;
+  status?: string;
 };
 
 type Attendance = {
   customer: number | string;
   event: number | string | ExpandedEvent;
   status: string;
+  customer_membership?: number | string | null;
 };
 
 type AttendanceListPage = {
@@ -36,7 +38,20 @@ export type AttendanceSummary = {
    * or after a member's programme start, because that is when training begins.
    */
   groupSessionDays: string[];
+  /**
+   * TeamUp customer_membership ids with a class still to come. TeamUp marks a
+   * programme "completed" as soon as its last session is BOOKED, so this is what
+   * tells a member who has booked ahead from one who has finished.
+   */
+  upcomingMembershipIds: string[];
 };
+
+const emptySummary = (): AttendanceSummary => ({
+  lastSession: null,
+  sessionCount: 0,
+  groupSessionDays: [],
+  upcomingMembershipIds: [],
+});
 
 /**
  * A group class rather than a 1-to-1. The induction may be booked as an
@@ -76,19 +91,23 @@ export async function fetchAttendanceSummaryByCustomer(
       const ev = a.event as ExpandedEvent;
       const startedAt = ev && typeof ev === "object" ? ev.starts_at : undefined;
       if (!startedAt) continue;
-      // Only count past events (registrations for future classes don't represent
-      // an attended session).
-      if (startedAt > nowISO) continue;
-
-      const day = startedAt.slice(0, 10);
       let prior = summaries.get(cid);
       if (!prior) {
-        prior = { lastSession: day, sessionCount: 1, groupSessionDays: [] };
+        prior = emptySummary();
         summaries.set(cid, prior);
-      } else {
-        prior.sessionCount += 1;
-        if (!prior.lastSession || day > prior.lastSession) prior.lastSession = day;
       }
+      // A registration for a future class is not an attended session, only
+      // evidence that the membership paying for it is still in use.
+      if (startedAt > nowISO) {
+        if (a.customer_membership != null && ev.status !== "cancelled") {
+          prior.upcomingMembershipIds.push(String(a.customer_membership));
+        }
+        continue;
+      }
+
+      const day = startedAt.slice(0, 10);
+      prior.sessionCount += 1;
+      if (!prior.lastSession || day > prior.lastSession) prior.lastSession = day;
       if (isGroupSession(ev)) prior.groupSessionDays.push(day);
     }
 
@@ -106,6 +125,13 @@ export async function fetchAttendanceSummaryByCustomer(
     s.groupSessionDays = [...new Set(s.groupSessionDays)].sort();
   }
   return summaries;
+}
+
+/** Every membership id with a class still to come, across all customers. */
+export function membershipIdsStillBooked(
+  summaries: Map<number, AttendanceSummary> | null,
+): Set<string> {
+  return new Set([...(summaries?.values() ?? [])].flatMap((s) => s.upcomingMembershipIds));
 }
 
 /** The first group session on or after a date, or null if they have not had one. */

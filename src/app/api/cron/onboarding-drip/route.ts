@@ -26,6 +26,7 @@ import {
 } from "@/lib/onboarding-drip-plan";
 import {
   fetchAttendanceSummaryByCustomer,
+  membershipIdsStillBooked,
   firstGroupSessionOnOrAfter,
 } from "@/lib/teamup-attendances";
 import { wantsDryRun } from "@/lib/cron-dry-run";
@@ -142,9 +143,10 @@ export async function GET(request: Request) {
     // Attendance is read live for the same reason, and because the emails are
     // timed from each member's first group session. A failed read holds every
     // attendance-gated step rather than guessing.
+    const attendanceRead = fetchAttendanceSummaryByCustomer().catch(() => null);
     const [membershipMap, attendanceMap] = await Promise.all([
-      fetchMembershipSummaryByCustomer().catch(() => null),
-      fetchAttendanceSummaryByCustomer().catch(() => null),
+      fetchMembershipSummaryByCustomer(attendanceRead.then(membershipIdsStillBooked)).catch(() => null),
+      attendanceRead,
     ]);
     const firstGroupSession = (m: OnboardingMember, fromYmd: string) =>
       m.teamupId != null ? firstGroupSessionOnOrAfter(attendanceMap?.get(m.teamupId), fromYmd) : null;
