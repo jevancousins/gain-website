@@ -193,8 +193,16 @@ function selectMembershipStart(
 /**
  * Walk paginated /customer_memberships to build a per-customer summary
  * of their current programme and membership history.
+ *
+ * `stillBooked` holds the membership ids with a class still to come (see
+ * membershipIdsStillBooked). TeamUp turns a programme "completed" once every
+ * session in it is BOOKED, not once it is trained, so a "completed" row in this
+ * set is read as active. On 24 Dec 2026 two members with January classes booked
+ * were marked Lapsed and dropped from the Members - Current segment, and a member
+ * who booked a whole block on day one would have missed their onboarding emails.
  */
 export async function fetchMembershipSummaryByCustomer(
+  stillBooked: Set<string> | Promise<Set<string>> = new Set<string>(),
   maxPages = 30,
 ): Promise<Map<number, MembershipSummary>> {
   // Capture every membership row, then resolve to a per-customer summary in
@@ -226,6 +234,13 @@ export async function fetchMembershipSummaryByCustomer(
       break;
     }
     pages += 1;
+  }
+
+  const booked = await stillBooked;
+  for (const rows of rowsByCustomer.values()) {
+    for (const r of rows) {
+      if (r.status.toLowerCase() === "completed" && booked.has(String(r.id))) r.status = "active";
+    }
   }
 
   const todayYmd = todayLondonYmd();

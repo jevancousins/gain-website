@@ -1,5 +1,5 @@
 import type { TeamupCustomer } from "@/lib/teamup-customers";
-import { fetchAttendanceSummaryByCustomer } from "@/lib/teamup-attendances";
+import { fetchAttendanceSummaryByCustomer, membershipIdsStillBooked } from "@/lib/teamup-attendances";
 import {
   fetchMembershipSummaryByCustomer,
   type MembershipSummary,
@@ -631,10 +631,11 @@ export async function upsertCustomers(
     await ensureProperty("TeamUp ID", { number: {} });
   }
 
+  const attendanceRead = fetchAttendanceSummaryByCustomer();
   const [memberIndex, attendanceByCustomer, membershipByCustomer] = await Promise.all([
     loadMemberIndex(),
-    fetchAttendanceSummaryByCustomer(),
-    fetchMembershipSummaryByCustomer(),
+    attendanceRead,
+    fetchMembershipSummaryByCustomer(attendanceRead.then(membershipIdsStillBooked)),
   ]);
 
   // How many customers share each email — drives the family-account fallback.
