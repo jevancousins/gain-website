@@ -632,10 +632,15 @@ export async function upsertCustomers(
   }
 
   const attendanceRead = fetchAttendanceSummaryByCustomer();
+  const stillBooked = attendanceRead.then(membershipIdsStillBooked);
+  // The membership read awaits this only after its own API calls. If attendance fails
+  // first, nothing is listening yet and Node treats it as an unhandled rejection. The
+  // failure itself still surfaces through attendanceRead in the Promise.all below.
+  stillBooked.catch(() => {});
   const [memberIndex, attendanceByCustomer, membershipByCustomer] = await Promise.all([
     loadMemberIndex(),
     attendanceRead,
-    fetchMembershipSummaryByCustomer(attendanceRead.then(membershipIdsStillBooked)),
+    fetchMembershipSummaryByCustomer(stillBooked),
   ]);
 
   // How many customers share each email — drives the family-account fallback.
