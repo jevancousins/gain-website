@@ -5,15 +5,17 @@ import { LeadForm } from "@/components/lead-form";
 import { SiteFooter } from "@/components/site-footer";
 import { FaqSchema } from "@/components/structured-data";
 import { LandingHeader } from "@/components/new-year/landing-header";
+import { CoachStory, Mark } from "@/components/new-year/shared";
 import { StickyCta } from "@/components/new-year/sticky-cta";
 import { getGoogleRating } from "@/lib/google-rating";
 import {
   NEW_YEAR_FAQS,
   NEW_YEAR_FORM,
   NEW_YEAR_STAGES,
+  excerpt,
   newYearSource,
 } from "@/lib/new-year";
-import { IMAGES, REVIEWS, SITE, TEAM, cn } from "@/lib/utils";
+import { IMAGES, SITE, cn } from "@/lib/utils";
 
 /**
  * New Year landing page, variant C: "Resolutions worth keeping".
@@ -23,6 +25,10 @@ import { IMAGES, REVIEWS, SITE, TEAM, cn } from "@/lib/utils";
  * resolutions list with the tired ones crossed out; the page then gives the
  * three promises from the live Meta ad one section each, in members' words.
  *
+ * Copy rule for this page: our own sentences state facts already on the live
+ * site (group size, the induction, the tracked lift). Anything about how
+ * training feels is left to a member's review, quoted verbatim.
+ *
  * Flame on cream is too low-contrast for text, so flame only ever appears as a
  * block behind ink type, as a rule, or as a strike-through. Never as text on a
  * light surface.
@@ -31,100 +37,80 @@ import { IMAGES, REVIEWS, SITE, TEAM, cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "6-Week New Year Programme | Eastbourne",
   description:
-    "Starting the gym for the first time in 2027? A 6-week coached strength programme in Eastbourne, in groups of six. Book a free, no-pressure chat.",
+    "Starting the gym in 2027? Our 6-week New Year programme in Eastbourne is small-group personal training, never more than six per session. Book a free chat.",
   alternates: { canonical: `${SITE.url}/new-year/resolutions` },
   robots: { index: false, follow: false },
 };
 
-/**
- * Every quote on this page is a verbatim excerpt of a public Google review in
- * REVIEWS. This throws at render if an excerpt ever drifts from its source, so
- * a paraphrase can never ship under a member's name.
- */
-function excerpt(author: string, text: string) {
-  const review = REVIEWS.find((r) => r.author === author);
-  if (!review || !review.text.includes(text)) {
-    throw new Error(`Quote is not a verbatim excerpt of ${author}'s review`);
-  }
-  return { author, text };
-}
-
+// Every quote on this page goes through `excerpt`, which throws at render if
+// the words are not verbatim from a public Google review.
 const CROSSED_OUT = [
-  "Go to the gym five times a week",
-  "Up at 5am every day",
+  "Join a big gym",
+  "Go five times a week",
   "New year, new me",
 ];
 
+/**
+ * The ad's three promises. `fact` is one plain line about how we deliver it;
+ * the member's review does the rest. Between them the three reviews speak for
+ * someone who never liked gyms, someone in their seventies, and someone coming
+ * back after illness.
+ */
 const RESOLUTIONS = [
   {
     title: "Get stronger for everyday life",
-    body: [
-      "Members tell us the first thing they notice is not in the gym. It is the stairs, the shopping bags, getting up off the floor, keeping up with the grandchildren.",
-      "So that is what we train: lifting, carrying, pushing, getting up and down. The movements everyday life is made of, at a weight that suits you.",
-    ],
+    // The 20 to 50 percent figure is the one published on /faqs.
+    fact: "We find your starting weight for one lift in week one and measure it again in week six. Members on the 6-Week typically see strength gains of 20 to 50 percent in their tracked lift.",
     quote: excerpt(
-      "L T",
-      "I've already noticed real progress and am even back doing my previous sports."
+      "Alan B.",
+      "If like me you're not a fan of typical gyms, and struggle to know which exercises to do and how, then these sessions are for you.",
+      "Over the 6 weeks I gained strength but also confidence."
     ),
     photo: IMAGES.gymMemberDeadlift,
     alt: "A member lifting a barbell from the floor in the Gain gym, with the GAIN sign on the wall behind her",
     position: "object-[40%_85%]",
-    caption: "Lifting from the floor, with the GAIN sign behind.",
   },
   {
-    title: "Have more energy",
-    body: [
-      "It sounds backwards, but members often tell us that training leaves them with more energy, not less.",
-      "Sessions are coached and paced for you, and they are varied enough that the time goes quickly. The aim is that you leave feeling better than when you walked in.",
-    ],
-    quote: excerpt("Julie F.", "The session flies by, and I always leave on a high."),
+    title: "More fitness and energy",
+    fact: "Everyone follows the same programme at their own weight and speed. There is nothing to keep up with.",
+    quote: excerpt(
+      "Julie F.",
+      "At 72, and a professional fitness trainer for over 48 years, I am very hard to please.",
+      "The session flies by, and I always leave on a high."
+    ),
     photo: IMAGES.gymMemberDumbbellLunge,
     alt: "A member holding a dumbbell at her chest in a lunge on the Gain gym floor",
     position: "object-[40%_70%]",
-    caption: "A member mid-session on the gym floor.",
   },
   {
     title: "Feel confident moving again",
-    body: [
-      "If you have not exercised in years, or an old injury has made you cautious, confidence comes back the same way strength does: a little at a time, with someone beside you who knows what they are doing.",
-      "Every exercise has an easier and a harder version. We will find yours, and there is no fitness test on day one.",
-    ],
+    fact: "Your first session is one-to-one with your coach, so you never walk into a group cold.",
     quote: excerpt(
-      "Alistair W.",
-      "The sessions feel private, respectful, and genuinely encouraging, which makes taking that first step far less daunting than a typical gym environment."
+      "L T",
+      "After a period of illness, I was looking for some structured support to ease myself back into the gym and rebuild my fitness and strength.",
+      "I've already noticed real progress and am even back doing my previous sports."
     ),
     photo: IMAGES.gymHallumBoxStepup,
     alt: "Hallum, in a GAIN t-shirt, steadying a member as she steps up onto a box",
     position: "object-[50%_18%]",
-    caption: "Hallum coaching a step-up.",
   },
 ];
 
-const STICKS = [
-  {
-    title: "Your sessions are booked.",
-    body: "They go in the diary like any other appointment. There is nothing left to decide on a dark January evening.",
-  },
-  {
-    title: "A coach is expecting you.",
-    body: "With never more than six people, you are not a face in a crowd. Your coach knows your name, your history and where you got to last time.",
-  },
-  {
-    title: "The same few faces notice.",
-    body: "Small groups get to know each other. People ask how your weekend was, and they notice when you are not there.",
-  },
-];
-
-const FEATURE_QUOTE = excerpt(
-  "Alan B.",
-  "Over the 6 weeks I gained strength but also confidence."
-);
+/** The flame band: the review a nervous first-timer most needs to read, whole. */
 const FEATURE_QUOTE_LEAD = excerpt(
-  "Alan B.",
-  "If like me you're not a fan of typical gyms, and struggle to know which exercises to do and how, then these sessions are for you."
+  "Alistair W.",
+  "Walking into a gym can be intimidating, especially if you're dealing with health challenges or haven't felt confident about exercising in a while."
+);
+const FEATURE_QUOTE = excerpt(
+  "Alistair W.",
+  "The sessions feel private, respectful, and genuinely encouraging, which makes taking that first step far less daunting than a typical gym environment."
 );
 
-const HALLUM = TEAM[0];
+/** For anyone arriving with an injury or a diagnosis. Felicity's review, verbatim. */
+const HISTORY_QUOTE = excerpt(
+  "Felicity W.",
+  "I needed to focus on flexibility and mobility to continue my recovery from a hip injury and build greater strength. Having regular sessions tailored specifically to my needs has enabled me to take huge leaps forwards."
+);
 
 // Same measure and gutters as the header and footer, so every edge lines up.
 const wrap = "mx-auto max-w-[86rem] px-5 md:px-10 lg:px-16";
@@ -192,10 +178,10 @@ export default async function ResolutionsLandingPage() {
   const stars = rating.stars.toFixed(1);
 
   const trust = [
-    { top: `${stars} ★ Google`, bottom: `from ${rating.count} member reviews` },
+    { top: `${stars} ★ Google`, bottom: `from ${rating.count} Google reviews` },
     { top: "Six people, maximum", bottom: "in every session, all year" },
     { top: "MSc-qualified coach", bottom: "a master’s in sport physiology" },
-    { top: "No contract", bottom: "rolling monthly if you carry on" },
+    { top: "No contract afterwards", bottom: "rolling monthly if you carry on" },
   ];
 
   return (
@@ -241,9 +227,10 @@ export default async function ResolutionsLandingPage() {
               </h1>
 
               <p className="mt-6 md:mt-7 max-w-[42rem] text-[1.125rem] md:text-[1.25rem] leading-[1.55] text-ink/85">
-                Starting the gym for the first time in 2027? Our 6-week New
-                Year programme is coached strength training in groups of six,
-                for people who would rather not join a gym at all.
+                Starting the gym in 2027, for the first time or after a long
+                break? Our 6-week New Year programme is small-group personal
+                training, never more than six per session, at the gym for
+                people who don&rsquo;t like gyms.
               </p>
 
               <div className="mt-7 md:mt-8 flex flex-col sm:flex-row sm:items-center gap-x-8 gap-y-3">
@@ -332,9 +319,8 @@ export default async function ResolutionsLandingPage() {
               <span className="bg-flame px-[0.14em] -mx-[0.06em] box-decoration-clone">worth keeping.</span>
             </h2>
             <p className={cn(body, "mt-6 text-ink/80 max-w-2xl md:text-[1.25rem]")}>
-              No punishing routines and no all-or-nothing targets. These are
-              the three things our 6-week programme is built around, in the
-              words of the people who train here.
+              What our 6-week programme is built around, in the words of
+              people who train here.
             </p>
           </div>
 
@@ -383,7 +369,6 @@ export default async function ResolutionsLandingPage() {
                       className={cn("object-cover", r.position)}
                     />
                   </div>
-                  <figcaption className="mt-3 text-[0.9375rem] text-ink/70">{r.caption}</figcaption>
                 </figure>
 
                 <div
@@ -392,13 +377,7 @@ export default async function ResolutionsLandingPage() {
                     i % 2 === 0 ? "lg:col-start-6" : "lg:col-start-1"
                   )}
                 >
-                  <div className={cn(body, "space-y-4 text-ink/80 max-w-[38rem]")}>
-                    {r.body.map((p) => (
-                      <p key={p}>{p}</p>
-                    ))}
-                  </div>
-
-                  <figure className="mt-8 border-l-4 border-flame pl-5 md:pl-6 max-w-[38rem]">
+                  <figure className="border-l-4 border-flame pl-5 md:pl-6 max-w-[38rem]">
                     <blockquote className="text-[1.2rem] md:text-[1.4rem] font-semibold leading-[1.4] tracking-[-0.01em]">
                       &ldquo;{r.quote.text}&rdquo;
                     </blockquote>
@@ -406,6 +385,8 @@ export default async function ResolutionsLandingPage() {
                       <span className="font-bold text-ink">{r.quote.author}</span>, Google review
                     </figcaption>
                   </figure>
+
+                  <p className={cn(body, "mt-7 text-ink/80 max-w-[38rem]")}>{r.fact}</p>
                 </div>
               </li>
             ))}
@@ -416,7 +397,7 @@ export default async function ResolutionsLandingPage() {
               Book a free chat
             </CTAButton>
             <p className="text-[1.0625rem] text-ink/75">
-              No more than 30 minutes, by phone or in person. No pressure.
+              A free consultation, by phone or in person.
             </p>
           </div>
         </div>
@@ -431,15 +412,15 @@ export default async function ResolutionsLandingPage() {
               <span className="sr-only">Five star Google review</span>
               <blockquote>
                 <p className="mt-5 text-[1.125rem] md:text-[1.3rem] leading-[1.5] font-medium max-w-2xl">
-                  &ldquo;{FEATURE_QUOTE_LEAD.text}&rdquo;
+                  &ldquo;{FEATURE_QUOTE_LEAD.text}
                 </p>
                 <p
                   className={cn(
                     display,
-                    "mt-6 text-[clamp(2.1rem,5.2vw,4.25rem)] leading-[1.03] [text-wrap:balance]"
+                    "mt-6 text-[clamp(1.7rem,3.6vw,2.9rem)] leading-[1.1] [text-wrap:balance]"
                   )}
                 >
-                  &ldquo;{FEATURE_QUOTE.text}&rdquo;
+                  {FEATURE_QUOTE.text}&rdquo;
                 </p>
               </blockquote>
             </div>
@@ -453,64 +434,17 @@ export default async function ResolutionsLandingPage() {
         </div>
       </section>
 
-      {/* Why this one sticks */}
-      <section className="bg-ink text-paper">
-        <div className={cn(wrap, "py-16 md:py-28")}>
-          <div className="grid lg:grid-cols-12 gap-x-14 gap-y-12 items-start">
-            <div className="lg:col-span-7">
-              <h2 className={cn(h2, "text-paper")}>
-                Why this one <span className="text-flame">sticks.</span>
-              </h2>
-              <p className="mt-6 text-[1.3rem] md:text-[1.6rem] leading-[1.35] font-semibold tracking-[-0.01em] text-paper max-w-xl">
-                Most resolutions rely on willpower. This one relies on an
-                appointment.
-              </p>
-
-              <ul className="mt-10 md:mt-12 border-t border-paper/20">
-                {STICKS.map((s) => (
-                  <li key={s.title} className="border-b border-paper/20 py-6 md:py-7 grid sm:grid-cols-12 gap-x-6 gap-y-2">
-                    <h3 className="sm:col-span-5 text-[1.25rem] md:text-[1.35rem] font-extrabold tracking-[-0.015em] leading-tight text-paper">
-                      {s.title}
-                    </h3>
-                    <p className={cn(body, "sm:col-span-7 text-paper/80")}>{s.body}</p>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-10">
-                <CTAButton href="#book" variant="primary" className="w-full sm:w-auto justify-center">
-                  Book a free chat
-                </CTAButton>
-              </div>
-            </div>
-
-            <figure className="lg:col-span-5 lg:pt-3">
-              <div className="relative aspect-[4/5] overflow-hidden bg-ink-mid">
-                <Image
-                  src={IMAGES.gainSignGroup}
-                  alt="Hallum and four members smiling together beneath the GAIN sign"
-                  fill
-                  sizes="(min-width: 1024px) 34vw, 100vw"
-                  className="object-cover object-[50%_45%]"
-                />
-              </div>
-              <figcaption className="mt-3 text-[0.9375rem] text-paper/70">
-                Hallum, our head coach, with four members at the GAIN sign.
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
       {/* The six weeks */}
       <section id="six-weeks" className="bg-cream scroll-mt-20">
         <div className={cn(wrap, "py-16 md:py-28")}>
           <div className="grid lg:grid-cols-12 gap-x-14 gap-y-6 items-end">
-            <h2 className={cn(h2, "lg:col-span-6")}>Six weeks, start to finish.</h2>
+            <h2 className={cn(h2, "lg:col-span-6")}>
+              Six weeks, <Mark>start to finish.</Mark>
+            </h2>
             <p className={cn(body, "lg:col-span-6 text-ink/80 max-w-xl")}>
-              Small-group strength training, never more than six per session,
-              with your programme built around your body, your history and
-              your goals. Here is how it unfolds.
+              There is no set start date. Your six weeks begin with your own
+              first session, built around your body, your history and your
+              goals.
             </p>
           </div>
 
@@ -536,7 +470,29 @@ export default async function ResolutionsLandingPage() {
             ))}
           </ol>
 
-          <div className="mt-12 md:mt-16 grid md:grid-cols-2 gap-5">
+          {/* For the visitor with an injury or a diagnosis */}
+          <div className="mt-12 md:mt-16 grid lg:grid-cols-12 gap-x-14 gap-y-6 border-t-2 border-ink pt-8 md:pt-10">
+            <div className="lg:col-span-6">
+              <h3 className="text-[1.5rem] md:text-[1.75rem] font-extrabold tracking-[-0.02em] leading-[1.15]">
+                Coming back from an injury, or managing a condition?
+              </h3>
+              <p className={cn(body, "mt-4 text-ink/80 max-w-xl")}>
+                We work with post-surgical recovery, chronic pain,
+                osteoarthritis, osteoporosis, type 2 diabetes and long COVID.
+                Your history shapes your programme, not the other way around.
+              </p>
+            </div>
+            <figure className="lg:col-span-6 border-l-4 border-flame pl-5 md:pl-6">
+              <blockquote className="text-[1.125rem] md:text-[1.25rem] font-semibold leading-[1.45] tracking-[-0.01em]">
+                &ldquo;{HISTORY_QUOTE.text}&rdquo;
+              </blockquote>
+              <figcaption className="mt-3 text-base text-ink/70">
+                <span className="font-bold text-ink">{HISTORY_QUOTE.author}</span>, Google review
+              </figcaption>
+            </figure>
+          </div>
+
+          <div className="mt-10 md:mt-14 grid md:grid-cols-2 gap-5">
             <p className="bg-paper border border-ink/15 p-6 md:p-8 text-[1.2rem] md:text-[1.35rem] font-semibold leading-[1.4] tracking-[-0.01em]">
               If we are not the right fit, we will tell you and point you
               somewhere better.
@@ -555,46 +511,17 @@ export default async function ResolutionsLandingPage() {
         </div>
       </section>
 
-      {/* Your coach */}
+      {/* Your coach, in his own words */}
       <section className="bg-paper">
         <div className={cn(wrap, "py-16 md:py-28")}>
-          <div className="grid lg:grid-cols-12 gap-x-14 gap-y-10 items-center">
-            <figure className="lg:col-span-4">
-              <div className="relative aspect-[4/5] overflow-hidden bg-ink-mid max-w-[13rem] sm:max-w-[18rem] lg:max-w-none">
-                <Image
-                  src={IMAGES.hallum}
-                  alt="Hallum Cousins, founder and head coach of Gain Strength Therapy"
-                  fill
-                  sizes="(min-width: 1024px) 28vw, 90vw"
-                  className="object-cover object-[50%_22%]"
-                />
-              </div>
-            </figure>
-            <div className="lg:col-span-8">
-              <h2 className={h2}>Meet your coach.</h2>
-              <figure className="mt-8">
-                <blockquote className="text-[1.4rem] md:text-[1.9rem] font-semibold leading-[1.3] tracking-[-0.015em] max-w-3xl [text-wrap:pretty]">
-                  &ldquo;{HALLUM.bio}&rdquo;
-                </blockquote>
-                <figcaption className="mt-5 text-[1.0625rem] text-ink/75">
-                  <span className="font-bold text-ink">{HALLUM.name}</span>, founder and head coach
-                </figcaption>
-              </figure>
-              <div className={cn(body, "mt-8 space-y-4 text-ink/80 max-w-2xl")}>
-                <p>
-                  Hallum holds a master&rsquo;s degree in sport physiology. He
-                  also knows what starting from scratch feels like: in 2020 he
-                  ruptured his ACL and meniscus playing football, had surgery,
-                  and had to rebuild his own strength from not being able to
-                  walk.
-                </p>
-                <p>
-                  He opened Gain for people who find big gyms intimidating.
-                  Our approach is gradual, personalised and pressure-free.
-                </p>
-              </div>
-            </div>
-          </div>
+          <CoachStory
+            tone="cream"
+            heading={
+              <h2 className={h2}>
+                Meet <Mark>your coach.</Mark>
+              </h2>
+            }
+          />
         </div>
       </section>
 
@@ -603,11 +530,9 @@ export default async function ResolutionsLandingPage() {
         <div className={cn(wrap, "py-16 md:py-28")}>
           <div className="grid lg:grid-cols-12 gap-x-14 gap-y-8">
             <div className="lg:col-span-4">
-              <h2 className={h2}>Before you book.</h2>
-              <p className={cn(body, "mt-5 text-ink/80")}>
-                The questions we hear most from people who have never trained
-                before.
-              </p>
+              <h2 className={h2}>
+                Before <Mark>you book.</Mark>
+              </h2>
             </div>
             <div className="lg:col-span-8">
               <div className="border-t-2 border-ink divide-y divide-ink/15 border-b border-b-ink/15">
@@ -637,25 +562,12 @@ export default async function ResolutionsLandingPage() {
       <section id="book" className="bg-ink text-paper scroll-mt-16">
         <div className={cn(wrap, "py-16 md:py-28 grid lg:grid-cols-12 gap-x-14 gap-y-10 items-start")}>
           <div className="lg:col-span-6">
-            <h2 className={cn(display, "text-[clamp(2.4rem,5.6vw,4.6rem)] leading-[1.04] text-paper [text-wrap:balance]")}>
-              Make this the one you <span className="text-flame">keep.</span>
+            <h2 className={cn(display, "text-[clamp(2.4rem,5.6vw,4.6rem)] leading-[1.14] text-paper [text-wrap:balance]")}>
+              It starts with <Mark>a free chat.</Mark>
             </h2>
             <p className="mt-6 text-[1.125rem] md:text-[1.3rem] leading-[1.55] text-paper/85 max-w-lg">
-              It starts with a free chat, by phone or in person. No more than
-              30 minutes, and no pressure to sign up.
+              By phone, or in person if you would like to see the gym first.
             </p>
-            <ul className={cn(body, "mt-8 space-y-3 text-paper/85 max-w-lg")}>
-              {[
-                "Every session is capped at six, so we can only take a few new starters at a time.",
-                "If we are not the right fit, we will tell you and point you somewhere better.",
-                "No contract afterwards.",
-              ].map((line) => (
-                <li key={line} className="flex gap-3.5">
-                  <span aria-hidden className="mt-[0.6em] h-2 w-2 shrink-0 bg-flame" />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
             <p className="mt-9 text-[1.0625rem] text-paper/75">
               Rather talk now? Call us on{" "}
               <a

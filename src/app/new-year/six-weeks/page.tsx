@@ -7,14 +7,16 @@ import { SiteFooter } from "@/components/site-footer";
 import { FaqSchema } from "@/components/structured-data";
 import { LandingHeader } from "@/components/new-year/landing-header";
 import { StickyCta } from "@/components/new-year/sticky-cta";
+import { CoachStory, Mark } from "@/components/new-year/shared";
 import { getGoogleRating } from "@/lib/google-rating";
 import { IMAGES, SITE, cn } from "@/lib/utils";
 import {
   NEW_YEAR,
   NEW_YEAR_FAQS,
   NEW_YEAR_FORM,
-  NEW_YEAR_REVIEWS,
+  NEW_YEAR_SHORT_REVIEWS,
   NEW_YEAR_STAGES,
+  excerpt,
   newYearSource,
 } from "@/lib/new-year";
 
@@ -23,15 +25,16 @@ import {
  *
  * The angle is certainty without a deadline. A first-time gym-goer's main fear
  * is not knowing what will happen, so the page maps out the six weeks and
- * walks through the first session step by step. The programme has no set
- * start date (people join at different times), so nothing here names a date:
- * the weeks are counted from each person's own first session.
+ * then answers the practical questions (who is in the room, what to wear,
+ * where to park) in the words already on /faqs and /about. The programme has
+ * no set start date (people join at different times), so nothing here names a
+ * date: the weeks are counted from each person's own first session.
  */
 
 export const metadata: Metadata = {
   title: "6-Week New Year Programme | Eastbourne",
   description:
-    "Starting the gym for the first time? Our 6-week New Year programme in Eastbourne: coached strength training in groups of six. Book a free consultation.",
+    "Starting the gym in 2027? Our 6-week New Year programme in Eastbourne is small-group personal training, never more than six per session. Book a free chat.",
   alternates: { canonical: `${SITE.url}/new-year/six-weeks` },
   robots: { index: false, follow: false },
 };
@@ -51,28 +54,46 @@ const AD_OUTCOMES = [
   "Feel more confident in movement again",
 ];
 
-const FIRST_SESSION = [
+/**
+ * The practical questions, answered in wording already on /faqs, /about and
+ * /contact. Nothing here describes a session we have not documented.
+ */
+const IN_THE_ROOM = [
   {
-    title: "You arrive, and your coach meets you.",
-    body: "No working out where to go or what to do. There are never more than five other people in the room, and most of our members started exactly where you are.",
+    title: "Your first session is one-to-one.",
+    body: "A short session on your own with your coach to set your baseline and ease you in, then straight into coached group training.",
   },
   {
-    title: "A warm-up, together.",
-    body: "A few simple movements as a group to get everything moving before you lift.",
+    title: "Never more than five other people.",
+    body: "Up to six in a session. Enough for atmosphere, few enough that your coach sees every rep.",
   },
   {
-    title: "The main lifts, at your own weight.",
-    body: "Everyone follows the same session at their own weight and speed. Your coach adjusts each exercise for you, so there is nothing to keep up with.",
+    title: "Nothing to keep up with.",
+    body: "Everyone follows the same programme structure, but at their own weight and speed.",
   },
   {
-    title: "A short finisher.",
-    body: "Something a little livelier to round the session off, scaled to you like everything else.",
+    title: "A proper strength gym.",
+    body: "Power racks, free weights, cables and more, in a private space rather than a crowded gym floor.",
   },
   {
-    title: "Done.",
-    body: "You leave knowing what you did, how it went, and what the next session holds.",
+    title: "Wear what you would for a walk.",
+    body: "Trainers, something comfortable. No special kit needed.",
+  },
+  {
+    title: "Dursley Road, Eastbourne.",
+    body: "About a 15-minute walk from the railway station. On-street parking only, so arrive a few minutes early.",
   },
 ];
+
+const ALAN = excerpt(
+  "Alan B.",
+  "If like me you're not a fan of typical gyms, and struggle to know which exercises to do and how, then these sessions are for you.",
+  "Over the 6 weeks I gained strength but also confidence."
+);
+const ALISTAIR = excerpt(
+  "Alistair W.",
+  "The sessions feel private, respectful, and genuinely encouraging, which makes taking that first step far less daunting than a typical gym environment."
+);
 
 function Shot({
   src,
@@ -149,19 +170,8 @@ export default async function SixWeeksPage() {
     { value: `${rating.stars.toFixed(1)} ★`, label: `from ${rating.count} Google reviews` },
     { value: "Six", label: "people at most in every session" },
     { value: "MSc", label: "qualified coach leading you" },
-    { value: "None", label: "no contract to sign" },
+    { value: "No", label: "contract afterwards" },
   ];
-
-  const [featured, ...otherReviews] = [
-    NEW_YEAR_REVIEWS.find((r) => r.author === "Alan B.")!,
-    ...NEW_YEAR_REVIEWS.filter((r) => r.author !== "Alan B."),
-  ];
-
-  // Set the featured review's opening sentence large and the rest at reading
-  // size. Same verbatim words, just two type sizes.
-  const cut = featured.text.indexOf(". ") + 1;
-  const featuredLead = featured.text.slice(0, cut);
-  const featuredRest = featured.text.slice(cut + 1);
 
   return (
     <>
@@ -178,21 +188,18 @@ export default async function SixWeeksPage() {
               <span className="block sm:inline">Eastbourne</span>
             </p>
 
-            <h1 className="mt-7 md:mt-9">
-              <span className="block display whitespace-nowrap text-[clamp(2.1rem,11vw,5rem)] lg:text-[clamp(3.25rem,5.6vw,5.25rem)] anim-rise d-1">
-                Your six weeks
-              </span>{" "}
-              <span className="block display-italic whitespace-nowrap text-[clamp(1.7rem,9vw,4.4rem)] lg:text-[clamp(2.5rem,4.8vw,4.4rem)] mt-2 md:mt-3 anim-rise d-2">
-                start when you do.
+            <h1 className="mt-7 md:mt-9 display leading-[1.14]! text-[clamp(1.75rem,8.9vw,5rem)] lg:text-[clamp(3.1rem,5.3vw,5rem)]">
+              <span className="block whitespace-nowrap anim-rise d-1">Your six weeks</span>{" "}
+              <span className="block whitespace-nowrap anim-rise d-2">
+                <Mark on="flame">start when you do.</Mark>
               </span>
             </h1>
 
-            <p className="mt-8 md:mt-10 max-w-xl text-[1.1875rem] md:text-[1.3125rem] leading-[1.5] font-medium text-ink anim-rise d-3">
-              Starting the gym for the first time in {NEW_YEAR.year}? There is no
-              start date to miss. Our{" "}
-              <span className="whitespace-nowrap">6-week</span> New Year programme begins with your own first session, and
-              takes complete beginners from a first chat to a stronger tracked
-              lift, in coached groups of six.
+            <p className="mt-8 md:mt-9 max-w-xl text-[1.1875rem] md:text-[1.3125rem] leading-[1.5] font-medium text-ink anim-rise d-3">
+              Starting the gym in {NEW_YEAR.year}, for the first time or after a
+              long break? Our <span className="whitespace-nowrap">6-week</span> New Year programme is
+              small-group personal training, never more than six per session.
+              There is no start date to miss.
             </p>
 
             <ul className="mt-7 space-y-3 anim-rise d-4">
@@ -205,6 +212,15 @@ export default async function SixWeeksPage() {
                 </li>
               ))}
             </ul>
+
+            <figure className="mt-8 max-w-xl border-l-4 border-ink pl-4 anim-rise d-4">
+              <blockquote className="text-[1.0625rem] md:text-[1.125rem] font-semibold leading-[1.45]">
+                &ldquo;Over the 6 weeks I gained strength but also confidence.&rdquo;
+              </blockquote>
+              <figcaption className="mt-1.5 text-[0.9375rem] font-medium text-ink/80">
+                Alan B., Google review
+              </figcaption>
+            </figure>
 
             {/* On a phone the form sits just below, so offer a jump to it. On
                 desktop the form is alongside and the button would be noise. */}
@@ -248,14 +264,15 @@ export default async function SixWeeksPage() {
       <section className="bg-cream text-ink">
         <div className={cn(WRAP, "py-16 md:py-24")}>
           <div className="grid lg:grid-cols-12 gap-x-14 gap-y-5 items-end">
-            <h2 className="lg:col-span-7 text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1]">
-              Whenever you start,
-              <span className="block display-italic mt-1.5 md:mt-0">here is your six weeks.</span>
+            <h2 className="lg:col-span-7 text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1.14]!">
+              Whenever you start,{" "}
+              <span className="block mt-1.5">
+                <Mark>here is your six weeks.</Mark>
+              </span>
             </h2>
             <p className="lg:col-span-5 text-lg leading-[1.6] text-ink/80">
-              People join at different times, so there is no first day to miss.
-              Week 1 is simply the week you begin, and this is what happens
-              from there. Nothing to work out for yourself.
+              People join at different times. Week 1 is simply the week you
+              begin.
             </p>
           </div>
 
@@ -316,8 +333,9 @@ export default async function SixWeeksPage() {
                     {pi === 1 && (
                       <p className="text-[1.0625rem] leading-[1.6] text-ink/85">
                         <strong className="font-bold text-ink">Week 6, the re-test.</strong>{" "}
-                        The lift you set as your baseline in week 1, measured again, so
-                        you can see the change for yourself.
+                        The lift you set as your baseline in week 1, measured again.
+                        Members on the 6-Week typically see strength gains of 20 to
+                        50 percent in their tracked lift.
                       </p>
                     )}
                   </div>
@@ -325,11 +343,6 @@ export default async function SixWeeksPage() {
               ))}
             </div>
           </div>
-
-          <p className="mt-10 md:mt-12 max-w-3xl border-l-4 border-flame pl-5 text-[1.0625rem] leading-[1.6] text-ink/85">
-            There is no set start date. We agree yours in your free
-            consultation, and your six weeks run from your first session.
-          </p>
 
           <div className="mt-9">
             <CTAButton href="#book" variant="solid-black" className="w-full justify-center sm:w-auto">
@@ -339,24 +352,22 @@ export default async function SixWeeksPage() {
         </div>
       </section>
 
-      {/* ——— YOUR FIRST SESSION ——— */}
+      {/* ——— IN THE ROOM: the practical questions ——— */}
       <section className="bg-ink text-paper">
         <div className={cn(WRAP, "py-16 md:py-24")}>
           <div className="grid lg:grid-cols-12 gap-x-14 gap-y-10 items-start">
             <div className="lg:col-span-5 lg:sticky lg:top-28">
-              <h2 className="text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1]">
-                Your first session,
-                <span className="block display-italic text-flame">step by step.</span>
+              <h2 className="text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1.14]!">
+                What to expect{" "}
+                <span className="block">
+                  <Mark>in the room.</Mark>
+                </span>
               </h2>
-              <p className="mt-6 text-lg leading-[1.6] text-paper/80 max-w-md">
-                Not knowing what will happen is what stops most people walking
-                through the door. So here it is, start to finish.
-              </p>
               <div className="mt-8">
                 <Shot
-                  src={IMAGES.gymStretching}
-                  alt="Hallum and an older member smiling as they warm up side by side"
-                  caption="Hallum warming up with one of our members."
+                  src={IMAGES.gymGroupClass}
+                  alt="Hallum coaching four members on mats in the Gain gym"
+                  caption="Hallum with four members at the start of a session."
                   aspect="aspect-[4/3]"
                   sizes="(min-width: 1024px) 36vw, 100vw"
                   tone="paper"
@@ -365,24 +376,14 @@ export default async function SixWeeksPage() {
             </div>
 
             <div className="lg:col-span-7">
-              <ol className="border-t-2 border-flame">
-                {FIRST_SESSION.map((s, i) => (
-                  <li key={s.title} className="grid grid-cols-[3rem_1fr] md:grid-cols-[5.5rem_1fr] gap-x-3 py-6 md:py-8 border-b border-ink-line">
-                    <span className="display text-[2.5rem] md:text-6xl text-flame tabular-nums" aria-hidden>
-                      {i + 1}
-                    </span>
-                    <div>
-                      <h3 className={cn(HEAD, "text-[1.4rem] md:text-[1.75rem] leading-[1.15]")}>{s.title}</h3>
-                      <p className="mt-2.5 text-[1.0625rem] md:text-lg leading-[1.6] text-paper/75 max-w-xl">{s.body}</p>
-                    </div>
+              <ul className="grid sm:grid-cols-2 gap-x-10 border-t-2 border-flame">
+                {IN_THE_ROOM.map((f) => (
+                  <li key={f.title} className="py-6 md:py-7 border-b border-ink-line">
+                    <h3 className={cn(HEAD, "text-[1.3rem] md:text-[1.45rem] leading-[1.2]")}>{f.title}</h3>
+                    <p className="mt-2.5 text-[1.0625rem] leading-[1.6] text-paper/75">{f.body}</p>
                   </li>
                 ))}
-              </ol>
-
-              <p className="mt-8 bg-ink-mid border-l-4 border-flame px-5 py-4 text-[1.0625rem] md:text-lg leading-[1.55] text-paper/90">
-                <strong className="font-bold text-paper">What to bring:</strong>{" "}
-                comfortable clothes and trainers. That is all.
-              </p>
+              </ul>
 
               <div className="mt-9">
                 <CTAButton href="#book" variant="primary" className="w-full justify-center sm:w-auto">
@@ -390,26 +391,6 @@ export default async function SixWeeksPage() {
                 </CTAButton>
               </div>
             </div>
-          </div>
-
-          <div className="mt-14 md:mt-20 grid grid-cols-2 gap-3 md:gap-5">
-            <Shot
-              src={IMAGES.gymGroupClass}
-              alt="Hallum coaching four members through a warm-up on mats"
-              caption="A warm-up together, before the lifting starts."
-              aspect="aspect-[4/5] md:aspect-[16/10]"
-              sizes="(min-width: 768px) 45vw, 50vw"
-              tone="paper"
-            />
-            <Shot
-              src={IMAGES.gymMemberDumbbellLunge}
-              alt="A member in her sixties holding a dumbbell at her chest in a lunge"
-              caption="The main lifts, at your own weight."
-              aspect="aspect-[4/5] md:aspect-[16/10]"
-              sizes="(min-width: 768px) 45vw, 50vw"
-              tone="paper"
-              position="object-[50%_35%]"
-            />
           </div>
         </div>
       </section>
@@ -419,26 +400,25 @@ export default async function SixWeeksPage() {
         <div className={cn(WRAP, "py-16 md:py-24")}>
           <div className="grid lg:grid-cols-12 gap-x-14 gap-y-10 items-start">
             <div className="lg:col-span-7">
-              <h2 className="text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1]">
-                From people who
-                <span className="block display-italic">felt the same way.</span>
+              <h2 className="text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1.14]!">
+                Real members,{" "}
+                <span className="block">
+                  <Mark>real Eastbourne reviews.</Mark>
+                </span>
               </h2>
               <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold">
-                <Stars className="text-flame-deep" />
+                <Stars className="text-ink" />
                 {rating.stars.toFixed(1)} from {rating.count} Google reviews
               </p>
 
               <figure className="mt-10 border-t-2 border-ink pt-8">
                 <blockquote>
-                  <p className={cn(HEAD, "text-[1.6rem] md:text-[2.25rem] leading-[1.18] text-balance")}>
-                    &ldquo;{featuredLead}
-                  </p>
-                  <p className="mt-5 max-w-2xl text-lg md:text-xl leading-[1.6] text-ink/90">
-                    {featuredRest}&rdquo;
+                  <p className={cn(HEAD, "text-[1.5rem] md:text-[2.1rem] leading-[1.2] text-balance")}>
+                    &ldquo;{ALAN.text}&rdquo;
                   </p>
                 </blockquote>
                 <figcaption className="mt-5 text-[1.0625rem] font-bold">
-                  {featured.author} <span className="font-medium text-ink/70">· Google review</span>
+                  {ALAN.author} <span className="font-medium text-ink/70">· Google review</span>
                 </figcaption>
               </figure>
             </div>
@@ -454,10 +434,10 @@ export default async function SixWeeksPage() {
             </div>
           </div>
 
-          <div className="mt-12 md:mt-16 grid md:grid-cols-3 gap-x-10 gap-y-10">
-            {otherReviews.map((r) => (
+          <div className="mt-12 md:mt-16 grid md:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-10">
+            {[ALISTAIR, ...NEW_YEAR_SHORT_REVIEWS].map((r) => (
               <figure key={r.author} className="border-t border-ink/30 pt-6 flex flex-col">
-                <blockquote className="text-[1.0625rem] md:text-lg leading-[1.6] text-ink/90">
+                <blockquote className="text-[1.0625rem] leading-[1.6] text-ink/90">
                   &ldquo;{r.text}&rdquo;
                 </blockquote>
                 <figcaption className="mt-4 text-[1.0625rem] font-bold">
@@ -466,89 +446,40 @@ export default async function SixWeeksPage() {
               </figure>
             ))}
           </div>
-
-          <div className="mt-12">
-            <CTAButton href="#book" variant="solid-black" className="w-full justify-center sm:w-auto">
-              Book a free chat
-            </CTAButton>
-          </div>
         </div>
       </section>
 
-      {/* ——— YOUR COACH + TWO PROMISES ——— */}
+      {/* ——— YOUR COACH, IN HIS OWN WORDS + TWO PROMISES ——— */}
       <section className="bg-ink text-paper">
         <div className={cn(WRAP, "py-16 md:py-24")}>
-          <div className="grid lg:grid-cols-12 gap-x-14 gap-y-10 items-center">
-            <div className="lg:col-span-5">
-              <Shot
-                src={IMAGES.hallum}
-                alt="Hallum Cousins, founder and head coach of Gain Strength Therapy"
-                aspect="aspect-[4/5]"
-                sizes="(min-width: 1024px) 36vw, 100vw"
-                tone="paper"
-              />
-            </div>
-            <div className="lg:col-span-7">
-              <p className={cn(LABEL, "text-flame")}>Your coach</p>
-              <h2 className="mt-4 text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1]">
-                Hallum Cousins,
-                <span className="block display-italic text-flame">MSc Sport Physiology.</span>
+          <CoachStory
+            tone="ink"
+            heading={
+              <h2 className="text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1.14]!">
+                Meet <Mark>your coach.</Mark>
               </h2>
-              <div className="mt-7 space-y-5 text-[1.0625rem] md:text-lg leading-[1.65] text-paper/80 max-w-2xl">
-                <p>
-                  Your sessions are led by Hallum, our founder and head coach. In
-                  2020 he ruptured his ACL and meniscus playing football, and had
-                  to rebuild his strength from scratch during lockdown. He knows
-                  what starting from zero feels like.
-                </p>
-                <p>
-                  Later, working as a personal trainer in a commercial gym, he saw
-                  how lost people felt there. So we built the opposite: a small,
-                  private studio where the approach is gradual, personalised and
-                  pressure-free.
-                </p>
-              </div>
-              <blockquote className={cn(HEAD, "mt-8 border-l-4 border-flame pl-5 text-[1.35rem] md:text-[1.6rem] leading-[1.25] max-w-2xl")}>
-                &ldquo;I wanted to create a space for people who found big gyms
-                intimidating.&rdquo;
-              </blockquote>
-              <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-[1.0625rem] font-semibold text-paper/90">
-                <li>MSc Sport Physiology</li>
-                <li>BSc Sports Science</li>
-                <li>Qualified personal trainer</li>
-              </ul>
+            }
+          />
+
+          <div className="mt-16 md:mt-24 border-t-2 border-flame pt-10 md:pt-12 grid md:grid-cols-2 gap-x-14 gap-y-10">
+            <p className={cn(HEAD, "text-[1.6rem] md:text-[2.1rem] leading-[1.15] text-balance")}>
+              If we are not the right fit, we will tell you and point you
+              somewhere better.
+            </p>
+            <div className="md:border-l md:border-ink-line md:pl-14">
+              <p className={cn(HEAD, "text-[1.6rem] md:text-[2.1rem] leading-[1.15] text-balance")}>
+                No contract afterwards.
+              </p>
+              <p className="mt-4 text-[1.0625rem] md:text-lg leading-[1.6] text-paper/75">
+                If you want to keep training, membership is rolling monthly.
+                No auto-enrolment. We talk options at your final session.
+              </p>
             </div>
           </div>
-
-          <div className="mt-16 md:mt-24 border-t-2 border-flame pt-10 md:pt-12">
-            <h2 className={cn(LABEL, "text-flame")}>Two promises before you book</h2>
-            <div className="mt-7 grid md:grid-cols-2 gap-x-14 gap-y-10">
-              <div>
-                <p className={cn(HEAD, "text-[1.6rem] md:text-[2.1rem] leading-[1.15] text-balance")}>
-                  If we are not the right fit, we will tell you and point you
-                  somewhere better.
-                </p>
-                <p className="mt-4 text-[1.0625rem] md:text-lg leading-[1.6] text-paper/75">
-                  Your consultation is a conversation about what you need. It is
-                  free, and there is no obligation to join.
-                </p>
-              </div>
-              <div className="md:border-l md:border-ink-line md:pl-14">
-                <p className={cn(HEAD, "text-[1.6rem] md:text-[2.1rem] leading-[1.15] text-balance")}>
-                  No contract after the six weeks.
-                </p>
-                <p className="mt-4 text-[1.0625rem] md:text-lg leading-[1.6] text-paper/75">
-                  If you want to carry on, membership is rolling monthly, with no
-                  auto-enrolment. If you do not, you stop. We talk it through at
-                  your final session.
-                </p>
-              </div>
-            </div>
-            <div className="mt-10">
-              <CTAButton href="#book" variant="primary" className="w-full justify-center sm:w-auto">
-                Request your free consultation
-              </CTAButton>
-            </div>
+          <div className="mt-10">
+            <CTAButton href="#book" variant="primary" className="w-full justify-center sm:w-auto">
+              Request your free consultation
+            </CTAButton>
           </div>
         </div>
       </section>
@@ -557,9 +488,9 @@ export default async function SixWeeksPage() {
       <section className="bg-cream text-ink">
         <div className={cn(WRAP, "py-16 md:py-24 grid lg:grid-cols-12 gap-x-14 gap-y-8")}>
           <div className="lg:col-span-4">
-            <h2 className="text-balance display text-[clamp(2.1rem,5vw,3.5rem)] leading-[1]">
-              Questions people ask
-              <span className="block display-italic">before they book.</span>
+            <h2 className="text-balance display text-[clamp(2.1rem,5vw,3.5rem)] leading-[1.14]!">
+              Before{" "}
+              <Mark>you book.</Mark>
             </h2>
           </div>
           <div className="lg:col-span-8">
@@ -587,17 +518,17 @@ export default async function SixWeeksPage() {
       <section id="book" className="bg-flame text-ink scroll-mt-16">
         <div className={cn(WRAP, "py-16 md:py-24 grid lg:grid-cols-12 gap-x-14 gap-y-10 items-start")}>
           <div className="lg:col-span-6">
-            <h2 className="text-balance display text-[clamp(2.25rem,6vw,4.5rem)] leading-[0.98]">
-              Your six weeks start
-              <span className="block display-italic">with a free chat.</span>
+            <h2 className="text-balance display text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.14]!">
+              Your six weeks start{" "}
+              <span className="block">
+                <Mark on="flame">with a free chat.</Mark>
+              </span>
             </h2>
             <p className="mt-7 max-w-md text-[1.1875rem] leading-[1.55] font-medium">
-              No more than 30 minutes, by phone or in person, and no pressure.
-              There is no start date to wait for. Every session is capped at six
-              people, so we only take on a few new starters at a time.
+              By phone, or in person if you would like to see the gym first.
             </p>
             <p className="mt-6 text-[1.0625rem] font-medium">
-              Prefer to talk first? Call us on{" "}
+              Rather talk now? Call us on{" "}
               <a
                 href={`tel:${SITE.phoneHref}`}
                 className="inline-block py-2 font-bold underline decoration-2 underline-offset-4 tabular-nums"
