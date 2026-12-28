@@ -678,7 +678,10 @@ export default async function ResolutionsLandingPage() {
         </div>
       </section>
 
-      <SiteFooter landing />
+      {/* Room at the bottom on phones so the pinned bar never covers the footer's last lines. */}
+      <div className="bg-ink-soft pb-20 md:pb-0">
+        <SiteFooter landing />
+      </div>
       <StickyCta />
     </div>
   );

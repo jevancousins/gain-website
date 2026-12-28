@@ -35,6 +35,10 @@ export const NEW_YEAR_FAQS = [
     a: "No. This programme was built for exactly that. We start with the basics, at your pace, and there is no fitness test on day one. You do not need to be fit to start. You start to get fit.",
   },
   {
+    q: "When does the programme start?",
+    a: "Whenever you are ready. There is no set start date and people join at different times, so your six weeks begin with your own first session. We agree your start in your consultation.",
+  },
+  {
     q: "Won't it be packed in January?",
     a: "Never. Every session is capped at six people, whatever the month. No queues for equipment, no crowded floor, and a coach who is with you the whole time.",
   },
@@ -95,46 +99,3 @@ export const NEW_YEAR_REVIEWS = [
   pick("Julie F."),
   pick("L T"),
 ];
-
-const LONDON = "Europe/London";
-
-/**
- * Real calendar dates for "if you start next week". Returns the next Monday
- * strictly after `now` (London time) and the Sunday that closes week six.
- * Nothing here is a fixed cohort date: the programme is rolling-start, so the
- * honest framing is "start the week of X, finish by Y".
- */
-export function programmeDates(now: Date = new Date()) {
-  // Work in London calendar days, anchored at midday UTC to stay clear of DST.
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: LONDON,
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(now);
-  const get = (t: string) => Number(parts.find((p) => p.type === t)!.value);
-  const today = new Date(Date.UTC(get("year"), get("month") - 1, get("day"), 12));
-  const dow = today.getUTCDay(); // 0 Sun … 6 Sat
-  const daysToMonday = ((8 - dow) % 7) || 7;
-  const start = new Date(today);
-  start.setUTCDate(today.getUTCDate() + daysToMonday);
-  const weeks = Array.from({ length: 6 }, (_, i) => {
-    const d = new Date(start);
-    d.setUTCDate(start.getUTCDate() + i * 7);
-    return d;
-  });
-  const end = new Date(start);
-  end.setUTCDate(start.getUTCDate() + 6 * 7 - 1);
-  return { start, end, weeks };
-}
-
-/** "Monday 4 January" / "4 January" / "4 Jan" in en-GB. */
-export function formatDate(d: Date, style: "long" | "day-month" | "short" = "day-month") {
-  const opts: Intl.DateTimeFormatOptions =
-    style === "long"
-      ? { weekday: "long", day: "numeric", month: "long" }
-      : style === "short"
-        ? { day: "numeric", month: "short" }
-        : { day: "numeric", month: "long" };
-  return new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "UTC" }).format(d);
-}

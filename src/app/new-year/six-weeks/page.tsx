@@ -15,21 +15,18 @@ import {
   NEW_YEAR_FORM,
   NEW_YEAR_REVIEWS,
   NEW_YEAR_STAGES,
-  formatDate,
   newYearSource,
-  programmeDates,
 } from "@/lib/new-year";
 
 /**
- * New Year landing page, variant B: "Six weeks from Monday".
+ * New Year landing page, variant B: "Your six weeks start when you do".
  *
- * The angle is certainty. A first-time gym-goer's main fear is not knowing
- * what will happen, so the page puts real calendar dates on the six weeks and
- * walks through the first session step by step. The dates are computed from
- * today (next Monday to the Sunday that closes week six), so the page stays
- * true all January; revalidating hourly keeps them current.
+ * The angle is certainty without a deadline. A first-time gym-goer's main fear
+ * is not knowing what will happen, so the page maps out the six weeks and
+ * walks through the first session step by step. The programme has no set
+ * start date (people join at different times), so nothing here names a date:
+ * the weeks are counted from each person's own first session.
  */
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "6-Week New Year Programme | Eastbourne",
@@ -127,26 +124,20 @@ function Stars({ className }: { className?: string }) {
 
 export default async function SixWeeksPage() {
   const rating = await getGoogleRating();
-  const { start, end, weeks } = programmeDates();
-  const weekEnd = (i: number) => new Date(weeks[i].getTime() + 6 * 86_400_000);
-
-  const startDay = formatDate(start); // "4 January"
-  const endDay = formatDate(end); // "14 February"
-
   const [consultation, induction, foundation, progressive] = NEW_YEAR_STAGES;
 
   const phases = [
     {
       stage: foundation,
       weeksLabel: "Weeks 1 to 3",
-      range: `${formatDate(weeks[0], "short")} to ${formatDate(weekEnd(2), "short")}`,
+      focus: "Learn the lifts",
       bar: "bg-flame text-ink",
       indexes: [0, 1, 2],
     },
     {
       stage: progressive,
       weeksLabel: "Weeks 4 to 6",
-      range: `${formatDate(weeks[3], "short")} to ${formatDate(end, "short")}`,
+      focus: "Add load",
       bar: "bg-ink text-paper",
       indexes: [3, 4, 5],
     },
@@ -177,7 +168,7 @@ export default async function SixWeeksPage() {
       <FaqSchema faqs={NEW_YEAR_FAQS} />
       <LandingHeader tone="flame" />
 
-      {/* ——— HERO: the poster. Ink on flame, dates as the headline. ——— */}
+      {/* ——— HERO: the poster. Ink on flame, the rolling start as the headline. ——— */}
       <section className="bg-flame text-ink">
         <div className={cn(WRAP, "pt-10 md:pt-16 pb-14 md:pb-20 grid lg:grid-cols-12 gap-x-14 gap-y-12 items-start")}>
           <div className="lg:col-span-7">
@@ -188,24 +179,20 @@ export default async function SixWeeksPage() {
             </p>
 
             <h1 className="mt-7 md:mt-9">
-              <span className="block display-italic text-[clamp(1.6rem,6.6vw,2.75rem)] anim-rise d-1">
-                Start Monday
+              <span className="block display whitespace-nowrap text-[clamp(2.1rem,11vw,5rem)] lg:text-[clamp(3.25rem,5.6vw,5.25rem)] anim-rise d-1">
+                Your six weeks
               </span>{" "}
-              <span className="block display whitespace-nowrap text-[clamp(2.1rem,11.6vw,5rem)] lg:text-[clamp(3.25rem,6vw,5.5rem)] mt-1 anim-rise d-1">
-                {startDay}.
-              </span>{" "}
-              <span className="block display-italic text-[clamp(1.6rem,6.6vw,2.75rem)] mt-5 md:mt-7 anim-rise d-2">
-                Stronger by
-              </span>{" "}
-              <span className="block display whitespace-nowrap text-[clamp(2.1rem,11.6vw,5rem)] lg:text-[clamp(3.25rem,6vw,5.5rem)] mt-1 anim-rise d-2">
-                {endDay}.
+              <span className="block display-italic whitespace-nowrap text-[clamp(1.7rem,9vw,4.4rem)] lg:text-[clamp(2.5rem,4.8vw,4.4rem)] mt-2 md:mt-3 anim-rise d-2">
+                start when you do.
               </span>
             </h1>
 
             <p className="mt-8 md:mt-10 max-w-xl text-[1.1875rem] md:text-[1.3125rem] leading-[1.5] font-medium text-ink anim-rise d-3">
-              Starting the gym for the first time in {NEW_YEAR.year}? Our{" "}
-              <span className="whitespace-nowrap">6-week</span> New Year programme takes complete beginners from a first chat to a
-              stronger tracked lift, in coached groups of six.
+              Starting the gym for the first time in {NEW_YEAR.year}? There is no
+              start date to miss. Our{" "}
+              <span className="whitespace-nowrap">6-week</span> New Year programme begins with your own first session, and
+              takes complete beginners from a first chat to a stronger tracked
+              lift, in coached groups of six.
             </p>
 
             <ul className="mt-7 space-y-3 anim-rise d-4">
@@ -257,17 +244,18 @@ export default async function SixWeeksPage() {
         </div>
       </section>
 
-      {/* ——— THE PLANNER: six weeks with real dates ——— */}
+      {/* ——— THE PLANNER: six weeks, counted from your own first session ——— */}
       <section className="bg-cream text-ink">
         <div className={cn(WRAP, "py-16 md:py-24")}>
           <div className="grid lg:grid-cols-12 gap-x-14 gap-y-5 items-end">
             <h2 className="lg:col-span-7 text-balance display text-[clamp(2.1rem,5vw,3.75rem)] leading-[1]">
-              Your six weeks,
-              <span className="block display-italic">already in the diary.</span>
+              Whenever you start,
+              <span className="block display-italic mt-1.5 md:mt-0">here is your six weeks.</span>
             </h2>
             <p className="lg:col-span-5 text-lg leading-[1.6] text-ink/80">
-              Here is exactly what happens and when, from your first chat to the
-              day we re-test your lift. Nothing to work out for yourself.
+              People join at different times, so there is no first day to miss.
+              Week 1 is simply the week you begin, and this is what happens
+              from there. Nothing to work out for yourself.
             </p>
           </div>
 
@@ -283,7 +271,7 @@ export default async function SixWeeksPage() {
               </div>
             </div>
 
-            {/* The calendar: two phases of three weeks. Stacked on a phone (one
+            {/* The planner: two phases of three weeks. Stacked on a phone (one
                 phase per row of three), side by side as six columns on desktop. */}
             <div className="grid lg:grid-cols-2 gap-y-10 pt-8 md:pt-10">
               {phases.map((p, pi) => (
@@ -292,7 +280,7 @@ export default async function SixWeeksPage() {
                     <h3 className={cn(HEAD, "text-xl md:text-2xl leading-[1.15]")}>
                       {p.weeksLabel}: {p.stage.title}
                     </h3>
-                    <span className="text-[0.9375rem] font-semibold tabular-nums">{p.range}</span>
+                    <span className="text-[0.9375rem] font-semibold">{p.focus}</span>
                   </div>
 
                   <ol className="grid grid-cols-3 border-b border-ink/25 border-x lg:border-x-0">
@@ -304,9 +292,9 @@ export default async function SixWeeksPage() {
                           ci > 0 && "border-l border-ink/25"
                         )}
                       >
-                        <span className={cn(LABEL, "block text-ink/75")}>Week {wi + 1}</span>
-                        <span className="mt-1.5 block display-tight text-xl md:text-[1.9rem] leading-none tabular-nums">
-                          {formatDate(weeks[wi], "short")}
+                        <span className={cn(LABEL, "block text-ink/75")}>Week</span>
+                        <span className="mt-1 block display-tight text-[2rem] md:text-[2.75rem] leading-none tabular-nums">
+                          {wi + 1}
                         </span>
                         {milestones[wi] && (
                           <span className="mt-3 inline-block bg-ink text-paper px-2 py-1 text-[0.8125rem] font-bold leading-none">
@@ -339,8 +327,8 @@ export default async function SixWeeksPage() {
           </div>
 
           <p className="mt-10 md:mt-12 max-w-3xl border-l-4 border-flame pl-5 text-[1.0625rem] leading-[1.6] text-ink/85">
-            The programme is rolling-start, so these are your dates if you begin
-            next week. Start a week later and everything moves on a week.
+            There is no set start date. We agree yours in your free
+            consultation, and your six weeks run from your first session.
           </p>
 
           <div className="mt-9">
@@ -600,13 +588,13 @@ export default async function SixWeeksPage() {
         <div className={cn(WRAP, "py-16 md:py-24 grid lg:grid-cols-12 gap-x-14 gap-y-10 items-start")}>
           <div className="lg:col-span-6">
             <h2 className="text-balance display text-[clamp(2.25rem,6vw,4.5rem)] leading-[0.98]">
-              Your six weeks could start
-              <span className="block display-italic">Monday {startDay.replace(" ", "\u00a0")}.</span>
+              Your six weeks start
+              <span className="block display-italic">with a free chat.</span>
             </h2>
             <p className="mt-7 max-w-md text-[1.1875rem] leading-[1.55] font-medium">
-              It begins with a free chat. No more than 30 minutes, by phone or in
-              person, and no pressure. Every session is capped at six people, so
-              we only take on a few new starters at a time.
+              No more than 30 minutes, by phone or in person, and no pressure.
+              There is no start date to wait for. Every session is capped at six
+              people, so we only take on a few new starters at a time.
             </p>
             <p className="mt-6 text-[1.0625rem] font-medium">
               Prefer to talk first? Call us on{" "}
