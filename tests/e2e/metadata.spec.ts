@@ -6,6 +6,9 @@ const PAGES = [
   "/contact",
   "/faqs",
   "/6-week",
+  "/new-year/no-new-you",
+  "/new-year",
+  "/new-year/resolutions",
 ];
 
 for (const path of PAGES) {

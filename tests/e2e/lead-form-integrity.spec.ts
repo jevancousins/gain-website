@@ -25,12 +25,21 @@ import { test, expect } from "./fixtures";
  * reach the fields. A name-based selector passes happily on a broken page.
  */
 
-const PAGES_WITH_FORM = ["/contact", "/6-week"] as const;
+const PAGES_WITH_FORM = [
+  "/contact",
+  "/6-week",
+  "/new-year/no-new-you",
+  "/new-year",
+  "/new-year/resolutions",
+] as const;
 
 /** Pages and how many copies of the form each is expected to render. */
 const EXPECTED_FORM_COUNT: Record<string, number> = {
   "/contact": 1,
   "/6-week": 2,
+  "/new-year/no-new-you": 1,
+  "/new-year": 2,
+  "/new-year/resolutions": 1,
 };
 
 const FIELD_LABELS = [/first name/i, /phone/i, /email/i] as const;
