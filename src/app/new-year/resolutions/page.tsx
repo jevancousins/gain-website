@@ -51,16 +51,13 @@ const CROSSED_OUT = [
 ];
 
 /**
- * The ad's three promises. `fact` is one plain line about how we deliver it;
- * the member's review does the rest. Between them the three reviews speak for
+ * The ad's three promises, each answered by a member's review. Between them the three reviews speak for
  * someone who never liked gyms, someone in their seventies, and someone coming
  * back after illness.
  */
 const RESOLUTIONS = [
   {
     title: "Get stronger for everyday life",
-    // The 20 to 50 percent figure is the one published on /faqs.
-    fact: "We find your starting weight for one lift in week one and measure it again in week six. Members on the 6-Week typically see strength gains of 20 to 50 percent in their tracked lift.",
     quote: excerpt(
       "Alan B.",
       "If like me you're not a fan of typical gyms, and struggle to know which exercises to do and how, then these sessions are for you.",
@@ -72,7 +69,6 @@ const RESOLUTIONS = [
   },
   {
     title: "More fitness and energy",
-    fact: "Everyone follows the same programme at their own weight and speed. There is nothing to keep up with.",
     quote: excerpt(
       "Julie F.",
       "At 72, and a professional fitness trainer for over 48 years, I am very hard to please.",
@@ -84,7 +80,6 @@ const RESOLUTIONS = [
   },
   {
     title: "Feel confident moving again",
-    fact: "Your first session is one-to-one with your coach, so you never walk into a group cold.",
     quote: excerpt(
       "L T",
       "After a period of illness, I was looking for some structured support to ease myself back into the gym and rebuild my fitness and strength.",
@@ -386,7 +381,6 @@ export default async function ResolutionsLandingPage() {
                     </figcaption>
                   </figure>
 
-                  <p className={cn(body, "mt-7 text-ink/80 max-w-[38rem]")}>{r.fact}</p>
                 </div>
               </li>
             ))}

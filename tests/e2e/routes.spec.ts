@@ -10,7 +10,7 @@ const ROUTES = [
   { path: "/6-week", title: /6-Week/i, h1: /Not sure where to start/i },
   // New Year landing page variants (same offer, three designs).
   { path: "/new-year/no-new-you", title: /New Year/i, h1: /No new you/i },
-  { path: "/new-year/six-weeks", title: /New Year/i, h1: /start when you do/i },
+  { path: "/new-year", title: /New Year/i, h1: /Stronger in six weeks/i },
   { path: "/new-year/resolutions", title: /New Year/i, h1: /stronger for everyday life/i },
 ];
 

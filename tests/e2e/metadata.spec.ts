@@ -7,7 +7,7 @@ const PAGES = [
   "/faqs",
   "/6-week",
   "/new-year/no-new-you",
-  "/new-year/six-weeks",
+  "/new-year",
   "/new-year/resolutions",
 ];
 

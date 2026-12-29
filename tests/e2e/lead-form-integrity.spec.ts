@@ -29,7 +29,7 @@ const PAGES_WITH_FORM = [
   "/contact",
   "/6-week",
   "/new-year/no-new-you",
-  "/new-year/six-weeks",
+  "/new-year",
   "/new-year/resolutions",
 ] as const;
 
@@ -38,7 +38,7 @@ const EXPECTED_FORM_COUNT: Record<string, number> = {
   "/contact": 1,
   "/6-week": 2,
   "/new-year/no-new-you": 1,
-  "/new-year/six-weeks": 2,
+  "/new-year": 2,
   "/new-year/resolutions": 1,
 };
 
